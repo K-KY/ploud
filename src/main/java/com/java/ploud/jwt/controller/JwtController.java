@@ -8,6 +8,7 @@ import com.java.ploud.jwt.dto.JwtDto;
 import com.java.ploud.jwt.service.JwtService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CookieValue;
@@ -22,7 +23,11 @@ public class JwtController {
 
     //4번 호춝되고있음
     @PostMapping("refresh")
-    public ResponseEntity<JwtDto.Response> refresh(@CookieValue("refresh_token") String token) {
+    public ResponseEntity<JwtDto.Response> refresh(@CookieValue(value = "refresh_token", required = false) String token) {
+        if (token == null || token.isBlank()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
         String tokenUser = jwtService.findAuthSeqByRefreshTokenId(token);
         User byUserSeq = userService.findByUserSeq(Long.parseLong(tokenUser));
         String accessToken = jwtService.createAccessToken(AuthedUserDetail.builder()
